@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Data Generator</title>
+    <style>
+        :root {
+            --primary: #a8e6cf;
+            --primary-dark: #56ab91;
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --text-light: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border: #2a2a4a;
+            --success: #00ff88;
+            --warning: #ffa502;
+            --error: #ff4757;
+            --lime: #c9ff2e;
+            --lime-dark: #7db800;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #0f0f1a 100%);
+            min-height: 100vh;
+            color: var(--text-light);
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1a1a3e 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 8px 32px rgba(168, 230, 207, 0.1);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, var(--lime), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--lime) 0%, var(--lime-dark) 100%);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(201, 255, 46, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text-light);
+        }
+
+        .btn-secondary:hover {
+            background: #3a3a5a;
+        }
+
+        .field-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .field-group label {
+            display: block;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .field-group select,
+        .field-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: #0a0a1a;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .field-group select:focus,
+        .field-group input:focus {
+            outline: none;
+            border-color: var(--lime);
+        }
+
+        .field-group select option {
+            background: #1a1a2e;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: #0a0a1a;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #151530;
+        }
+
+        .checkbox-item input {
+            accent-color: var(--lime);
+        }
+
+        .checkbox-item label {
+            margin: 0;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .output-area {
+            background: #0a0a1a;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            min-height: 400px;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+        }
+
+        .output-area.json { color: var(--text-light); }
+        .output-area.csv { color: var(--success); }
+        .output-area.table { color: var(--warning); }
+
+        .format-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .format-tab {
+            padding: 0.5rem 1rem;
+            background: var(--border);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .format-tab:hover {
+            background: #3a3a5a;
+        }
+
+        .format-tab.active {
+            background: var(--lime);
+            color: #000;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 2rem;
+            padding: 1rem;
+            background: rgba(168, 230, 207, 0.1);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--lime);
+        }
+
+        .preset-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .preset-btn {
+            padding: 0.4rem 0.8rem;
+            background: rgba(168, 230, 207, 0.1);
+            border: 1px solid var(--primary);
+            border-radius: 6px;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .preset-btn:hover {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .actions-bar {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .field-config {
+            background: #0a0a1a;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .field-config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .field-config-title {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .remove-field-btn {
+            padding: 0.25rem 0.5rem;
+            background: rgba(255, 71, 87, 0.2);
+            border: none;
+            border-radius: 4px;
+            color: var(--error);
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .remove-field-btn:hover {
+            background: var(--error);
+            color: #fff;
+        }
+
+        .add-field-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .add-field-row input {
+            flex: 1;
+            padding: 0.5rem;
+            background: #0a0a1a;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-light);
+        }
+
+        .copy-toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            padding: 1rem 2rem;
+            background: var(--lime);
+            color: #000;
+            border-radius: 8px;
+            font-weight: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+
+        .copy-toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .custom-field-config {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(168, 230, 207, 0.05);
+            border-radius: 8px;
+            border: 1px dashed var(--border);
+        }
+
+        .custom-field-config.visible {
+            display: block;
+        }
+
+        .name-format {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .name-format label {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        .name-format input {
+            width: auto;
+            accent-color: var(--lime);
+        }
+
+        .number-range {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .number-range input {
+            width: 100px;
+        }
+
+        .number-range span {
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 Fake Data Generator</h1>
+            <p class="subtitle">Generate realistic fake data for testing and development</p>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">⚙️ Configuration</h2>
+                </div>
+
+                <div class="field-group">
+                    <label>Number of Records</label>
+                    <input type="number" id="recordCount" value="10" min="1" max="1000">
+                </div>
+
+                <div class="field-group">
+                    <label>Quick Presets</label>
+                    <div class="preset-buttons">
+                        <button class="preset-btn" onclick="applyPreset('users')">👤 Users</button>
+                        <button class="preset-btn" onclick="applyPreset('products')">📦 Products</button>
+                        <button class="preset-btn" onclick="applyPreset('posts')">📝 Posts</button>
+                        <button class="preset-btn" onclick="applyPreset('company')">🏢 Company</button>
+                        <button class="preset-btn" onclick="applyPreset('finance')">💰 Finance</button>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>Fields to Include</label>
+                    <div class="checkbox-group" id="fieldCheckboxes">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-id" data-field="id" checked>
+                            <label for="field-id">ID</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-name" data-field="name" checked>
+                            <label for="field-name">Name</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-email" data-field="email" checked>
+                            <label for="field-email">Email</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-phone" data-field="phone">
+                            <label for="field-phone">Phone</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-address" data-field="address">
+                            <label for="field-address">Address</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-city" data-field="city">
+                            <label for="field-city">City</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-country" data-field="country">
+                            <label for="field-country">Country</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-dob" data-field="dob">
+                            <label for="field-dob">Date of Birth</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-company" data-field="company">
+                            <label for="field-company">Company</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-job" data-field="job">
+                            <label for="field-job">Job Title</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-salary" data-field="salary">
+                            <label for="field-salary">Salary</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-price" data-field="price">
+                            <label for="field-price">Price</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-url" data-field="url">
+                            <label for="field-url">URL</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-date" data-field="date">
+                            <label for="field-date">Date</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-uuid" data-field="uuid">
+                            <label for="field-uuid">UUID</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="field-ip" data-field="ip">
+                            <label for="field-ip">IP Address</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field-config" id="nameConfig">
+                    <div class="field-config-header">
+                        <span class="field-config-title">👤 Name Format</span>
+                    </div>
+                    <div class="name-format">
+                        <label><input type="checkbox" id="name-first" checked> First</label>
+                        <label><input type="checkbox" id="name-last" checked> Last</label>
+                        <label><input type="checkbox" id="name-prefix"> Prefix</label>
+                        <label><input type="checkbox" id="name-suffix"> Suffix</label>
+                    </div>
+                </div>
+
+                <div class="field-config" id="numberConfig" style="display: none;">
+                    <div class="field-config-header">
+                        <span class="field-config-title">🔢 Number Range</span>
+                    </div>
+                    <div class="number-range">
+                        <input type="number" id="numberMin" value="0">
+                        <span>to</span>
+                        <input type="number" id="numberMax" value="100000">
+                        <label><input type="checkbox" id="numberDecimal"> Decimals</label>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" onclick="generateData()">
+                    🎲 Generate Data
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">📊 Generated Data</h2>
+                    <div class="format-tabs">
+                        <button class="format-tab active" onclick="setFormat('json')">JSON</button>
+                        <button class="format-tab" onclick="setFormat('csv')">CSV</button>
+                        <button class="format-tab" onclick="setFormat('table')">Table</button>
+                    </div>
+                </div>
+
+                <div class="stats-bar" id="statsBar">
+                    <div class="stat">
+                        <span class="stat-label">Records</span>
+                        <span class="stat-value" id="recordStat">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Fields</span>
+                        <span class="stat-value" id="fieldStat">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Size</span>
+                        <span class="stat-value" id="sizeStat">0 KB</span>
+                    </div>
+                </div>
+
+                <div class="output-area json" id="outputArea">
+                    <span style="color: var(--text-muted);">Click "Generate Data" to create fake data...</span>
+                </div>
+
+                <div class="actions-bar">
+                    <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy</button>
+                    <button class="btn btn-secondary" onclick="downloadData()">💾 Download</button>
+                    <button class="btn btn-secondary" onclick="regenerateData()">🔄 Regenerate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-toast" id="copyToast">Copied to clipboard!</div>
+
+    <script>
+        let generatedData = [];
+        let currentFormat = 'json';
+
+        // Data generators
+        const firstNames = ['James', 'Mary', 'John', 'Patricia', 'Robert', 'Jennifer', 'Michael', 'Linda', 'William', 'Elizabeth', 'David', 'Barbara', 'Richard', 'Susan', 'Joseph', 'Jessica', 'Thomas', 'Sarah', 'Charles', 'Karen', 'Emma', 'Oliver', 'Ava', 'Liam', 'Sophia', 'Noah', 'Isabella', 'Ethan', 'Mia', 'Lucas'];
+        const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis', 'Rodriguez', 'Martinez', 'Hernandez', 'Lopez', 'Gonzalez', 'Wilson', 'Anderson', 'Thomas', 'Taylor', 'Moore', 'Jackson', 'Martin', 'Lee', 'Perez', 'Thompson', 'White', 'Harris'];
+        const prefixes = ['Mr.', 'Mrs.', 'Ms.', 'Dr.', 'Prof.'];
+        const suffixes = ['Jr.', 'Sr.', 'III', 'Ph.D', 'M.D.'];
+        const domains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'aol.com', 'icloud.com'];
+        const streets = ['Main St', 'Oak Ave', 'Maple Dr', 'Cedar Ln', 'Pine Rd', 'Elm St', 'Washington Ave', 'Lincoln Dr', 'Jefferson St', 'Adams Rd'];
+        const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'San Jose', 'Austin', 'Jacksonville', 'Fort Worth', 'Columbus', 'Charlotte'];
+        const countries = ['United States', 'Canada', 'United Kingdom', 'Germany', 'France', 'Australia', 'Japan', 'Brazil', 'India', 'Mexico'];
+        const companies = ['TechCorp', 'InnovateInc', 'GlobalSolutions', 'DataDriven', 'CloudSystems', 'DigitalDynamics', 'FutureTech', 'SmartBusiness', 'NextGen', 'PrimeSolutions'];
+        const jobTitles = ['Software Engineer', 'Product Manager', 'Data Scientist', 'UX Designer', 'Marketing Manager', 'Sales Representative', 'DevOps Engineer', 'Business Analyst', 'Project Manager', 'Customer Success Manager'];
+        const products = ['Premium Widget', 'Deluxe Gadget', 'Smart Device', 'Pro Tool', 'Ultra Kit', 'Elite System', 'Advanced Module', 'Core Component', 'Essential Pack', 'Standard Bundle'];
+        const categories = ['Electronics', 'Clothing', 'Home & Garden', 'Sports', 'Books', 'Toys', 'Automotive', 'Health', 'Beauty', 'Food'];
+
+        function generateId() {
+            return Math.floor(Math.random() * 9000) + 1000;
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+                const r = Math.random() * 16 | 0;
+                return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+            });
+        }
+
+        function generateFirstName() {
+            return firstNames[Math.floor(Math.random() * firstNames.length)];
+        }
+
+        function generateLastName() {
+            return lastNames[Math.floor(Math.random() * lastNames.length)];
+        }
+
+        function generateName() {
+            const first = generateFirstName();
+            const last = generateLastName();
+            const includePrefix = document.getElementById('name-prefix')?.checked;
+            const includeSuffix = document.getElementById('name-suffix')?.checked;
+            
+            let name = '';
+            if (includePrefix) name += prefixes[Math.floor(Math.random() * prefixes.length)] + ' ';
+            name += first + ' ' + last;
+            if (includeSuffix) name += ' ' + suffixes[Math.floor(Math.random() * suffixes.length)];
+            return name.trim();
+        }
+
+        function generateEmail() {
+            const first = generateFirstName().toLowerCase();
+            const last = generateLastName().toLowerCase();
+            const num = Math.floor(Math.random() * 100);
+            const domain = domains[Math.floor(Math.random() * domains.length)];
+            return `${first}.${last}${num}@${domain}`;
+        }
+
+        function generatePhone() {
+            return `+1-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`;
+        }
+
+        function generateAddress() {
+            return `${Math.floor(Math.random() * 9999) + 1} ${streets[Math.floor(Math.random() * streets.length)]}`;
+        }
+
+        function generateCity() {
+            return cities[Math.floor(Math.random() * cities.length)];
+        }
+
+        function generateCountry() {
+            return countries[Math.floor(Math.random() * countries.length)];
+        }
+
+        function generateDOB() {
+            const year = Math.floor(Math.random() * 50) + 1960;
+            const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+            const day = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function generateCompany() {
+            return companies[Math.floor(Math.random() * companies.length)];
+        }
+
+        function generateJob() {
+            return jobTitles[Math.floor(Math.random() * jobTitles.length)];
+        }
+
+        function generateSalary() {
+            return Math.floor(Math.random() * 120000) + 40000;
+        }
+
+        function generatePrice() {
+            return (Math.random() * 500 + 10).toFixed(2);
+        }
+
+        function generateURL() {
+            const protocols = ['https://'];
+            const domains2 = ['example.com', 'test.org', 'demo.net', 'sample.io'];
+            return protocols[0] + domains2[Math.floor(Math.random() * domains2.length)] + '/page/' + Math.floor(Math.random() * 1000);
+        }
+
+        function generateDate() {
+            const start = new Date(2020, 0, 1);
+            const end = new Date();
+            const date = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+            return date.toISOString().split('T')[0];
+        }
+
+        function generateIP() {
+            return `${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+        }
+
+        function generateProduct() {
+            return products[Math.floor(Math.random() * products.length)];
+        }
+
+        function generateCategory() {
+            return categories[Math.floor(Math.random() * categories.length)];
+        }
+
+        const fieldGenerators = {
+            id: generateId,
+            uuid: generateUUID,
+            name: generateName,
+            email: generateEmail,
+            phone: generatePhone,
+            address: generateAddress,
+            city: generateCity,
+            country: generateCountry,
+            dob: generateDOB,
+            company: generateCompany,
+            job: generateJob,
+            salary: generateSalary,
+            price: generatePrice,
+            url: generateURL,
+            date: generateDate,
+            ip: generateIP,
+            product: generateProduct,
+            category: generateCategory
+        };
+
+        function applyPreset(preset) {
+            // Uncheck all
+            document.querySelectorAll('#fieldCheckboxes input').forEach(cb => cb.checked = false);
+            
+            switch(preset) {
+                case 'users':
+                    ['id', 'name', 'email', 'phone', 'address', 'city'].forEach(f => 
+                        document.getElementById(`field-${f}`).checked = true);
+                    break;
+                case 'products':
+                    ['id', 'product', 'price', 'category', 'company'].forEach(f => 
+                        document.getElementById(`field-${f}`).checked = true);
+                    break;
+                case 'posts':
+                    ['id', 'name', 'date', 'url'].forEach(f => 
+                        document.getElementById(`field-${f}`).checked = true);
+                    break;
+                case 'company':
+                    ['id', 'company', 'job', 'email', 'phone', 'salary'].forEach(f => 
+                        document.getElementById(`field-${f}`).checked = true);
+                    break;
+                case 'finance':
+                    ['id', 'name', 'email', 'salary', 'date'].forEach(f => 
+                        document.getElementById(`field-${f}`).checked = true);
+                    break;
+            }
+            
+            generateData();
+        }
+
+        function getSelectedFields() {
+            const fields = [];
+            document.querySelectorAll('#fieldCheckboxes input:checked').forEach(cb => {
+                fields.push(cb.dataset.field);
+            });
+            return fields;
+        }
+
+        function generateData() {
+            const count = parseInt(document.getElementById('recordCount').value) || 10;
+            const fields = getSelectedFields();
+            
+            if (fields.length === 0) {
+                alert('Please select at least one field');
+                return;
+            }
+
+            generatedData = [];
+            
+            for (let i = 0; i < count; i++) {
+                const record = {};
+                fields.forEach(field => {
+                    if (fieldGenerators[field]) {
+                        record[field] = fieldGenerators[field]();
+                    }
+                });
+                generatedData.push(record);
+            }
+
+            updateStats();
+            renderOutput();
+        }
+
+        function regenerateData() {
+            if (generatedData.length === 0) {
+                generateData();
+            } else {
+                const fields = Object.keys(generatedData[0]);
+                const count = generatedData.length;
+                
+                generatedData = [];
+                for (let i = 0; i < count; i++) {
+                    const record = {};
+                    fields.forEach(field => {
+                        if (fieldGenerators[field]) {
+                            record[field] = fieldGenerators[field]();
+                        }
+                    });
+                    generatedData.push(record);
+                }
+                
+                renderOutput();
+            }
+        }
+
+        function updateStats() {
+            const fields = generatedData.length > 0 ? Object.keys(generatedData[0]).length : 0;
+            const size = new Blob([JSON.stringify(generatedData)]).size / 1024;
+            
+            document.getElementById('recordStat').textContent = generatedData.length;
+            document.getElementById('fieldStat').textContent = fields;
+            document.getElementById('sizeStat').textContent = size.toFixed(2) + ' KB';
+        }
+
+        function setFormat(format) {
+            currentFormat = format;
+            document.querySelectorAll('.format-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector(`[onclick="setFormat('${format}')"]`).classList.add('active');
+            
+            const outputArea = document.getElementById('outputArea');
+            outputArea.className = 'output-area ' + format;
+            
+            renderOutput();
+        }
+
+        function renderOutput() {
+            const outputArea = document.getElementById('outputArea');
+            
+            if (generatedData.length === 0) {
+                outputArea.innerHTML = '<span style="color: var(--text-muted);">No data generated yet...</span>';
+                return;
+            }
+
+            switch(currentFormat) {
+                case 'json':
+                    outputArea.textContent = JSON.stringify(generatedData, null, 2);
+                    break;
+                case 'csv':
+                    outputArea.textContent = generateCSV();
+                    break;
+                case 'table':
+                    outputArea.innerHTML = generateTableHTML();
+                    break;
+            }
+        }
+
+        function generateCSV() {
+            if (generatedData.length === 0) return '';
+            
+            const headers = Object.keys(generatedData[0]);
+            const rows = generatedData.map(row => 
+                headers.map(h => {
+                    let val = row[h];
+                    if (typeof val === 'string' && (val.includes(',') || val.includes('"') || val.includes('\n'))) {
+                        val = `"${val.replace(/"/g, '""')}"`;
+                    }
+                    return val;
+                }).join(',')
+            );
+            
+            return [headers.join(','), ...rows].join('\n');
+        }
+
+        function generateTableHTML() {
+            if (generatedData.length === 0) return '';
+            
+            const headers = Object.keys(generatedData[0]);
+            let html = '<table style="width: 100%; border-collapse: collapse;">';
+            html += '<thead><tr>';
+            headers.forEach(h => {
+                html += `<th style="padding: 0.5rem; text-align: left; border-bottom: 1px solid var(--border); color: var(--lime);">${h}</th>`;
+            });
+            html += '</tr></thead><tbody>';
+            
+            generatedData.forEach(row => {
+                html += '<tr>';
+                headers.forEach(h => {
+                    html += `<td style="padding: 0.5rem; border-bottom: 1px solid var(--border);">${row[h]}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            return html;
+        }
+
+        function copyToClipboard() {
+            let text = '';
+            switch(currentFormat) {
+                case 'json':
+                    text = JSON.stringify(generatedData, null, 2);
+                    break;
+                case 'csv':
+                    text = generateCSV();
+                    break;
+                case 'table':
+                    text = generateCSV(); // Copy as CSV for table format
+                    break;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                const toast = document.getElementById('copyToast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        function downloadData() {
+            let content, filename, type;
+            
+            switch(currentFormat) {
+                case 'json':
+                    content = JSON.stringify(generatedData, null, 2);
+                    filename = 'fake-data.json';
+                    type = 'application/json';
+                    break;
+                case 'csv':
+                    content = generateCSV();
+                    filename = 'fake-data.csv';
+                    type = 'text/csv';
+                    break;
+                case 'table':
+                    content = generateCSV();
+                    filename = 'fake-data.csv';
+                    type = 'text/csv';
+                    break;
+            }
+            
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Auto-generate on load
+        generateData();
+    </script>
+</body>
+</html>
